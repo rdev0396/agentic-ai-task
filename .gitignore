@@ -32,7 +32,6 @@ tmp/
 
 # Generated outputs & media
 outputs/
-*.mp4
 *.mp3
 *.wav
 

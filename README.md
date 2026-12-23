@@ -4,6 +4,16 @@
 
 ---
 
+## Video Tutorial & Preview
+
+<video src="./docs/intro.mp4" controls width="100%">
+  Your browser does not support embedded video playback. <a href="./docs/intro.mp4">Watch or download the video tutorial</a>.
+</video>
+
+> Fallback link: [Watch / Download `docs/intro.mp4`](./docs/intro.mp4)
+
+---
+
 ## Setup & Run After Cloning
 
 ### Prerequisites
