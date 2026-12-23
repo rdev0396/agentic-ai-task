@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalog to Reels Autopilot</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-shell hidden">
+    <div class="login-card">
+      <div class="brand-mark">▶</div>
+      <h1>Catalog to Reels Autopilot</h1>
+      <p class="subtitle">Multi-agent studio turning Shopify &amp; CSV catalogs into verified 9:16 video reels on a $0 free stack.</p>
+      <form id="login-form" class="stack">
+        <label>
+          <span>Work Email</span>
+          <input id="login-email" type="email" placeholder="apex@demo.local" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="login-password" type="password" placeholder="••••••••" required />
+        </label>
+        <div id="login-error" class="error-banner hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+      </form>
+      <div class="demo-accounts">
+        <div class="demo-title">Demo brand workspaces (strictly isolated tenants)</div>
+        <div id="demo-account-list" class="demo-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="logo-row">
+        <div class="brand-mark sm">▶</div>
+        <div>
+          <div class="logo-name">Reels Autopilot</div>
+          <div id="brand-badge" class="brand-pill">Brand</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="dashboard">📊 Live Dashboard</button>
+        <button class="nav-item" data-tab="catalog">📦 Catalog &amp; Picks</button>
+        <button class="nav-item" data-tab="review">🎬 Review Queue</button>
+        <button class="nav-item" data-tab="audit">🧾 AI Audit &amp; Ledger</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="user-email" class="muted xs"></div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm full">Switch Brand / Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Live Dashboard</h2>
+          <p id="batch-status-line" class="muted sm">Ready to import a catalog and generate 5 reels.</p>
+        </div>
+        <div class="actions">
+          <button id="quick-import-btn" class="btn btn-secondary">Import mock.shop</button>
+          <button id="run-batch-btn" class="btn btn-primary">Generate 5 Reels</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="card kpi">
+            <div class="kpi-label">Catalog Products</div>
+            <div id="kpi-products" class="kpi-value">0</div>
+            <div class="kpi-sub">Scoped strictly to your brand</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">Hard I2V Budget (Seconds)</div>
+            <div id="kpi-budget-sec" class="kpi-value">0 / 9.0s</div>
+            <div class="progress"><div id="bar-budget-sec" class="progress-bar"></div></div>
+            <div id="kpi-reserved" class="kpi-sub">Reserved: 0.0s</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">Hard I2V Budget (Credits)</div>
+            <div id="kpi-budget-cred" class="kpi-value">0 / 3</div>
+            <div class="progress"><div id="bar-budget-cred" class="progress-bar"></div></div>
+            <div class="kpi-sub">Atomic SQLite lock under concurrency</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">AI Calls &amp; Spend</div>
+            <div id="kpi-ai-calls" class="kpi-value">0</div>
+            <div id="kpi-ai-cost" class="kpi-sub">$0.0000 spent • 0 429s • 0 drift flags</div>
+          </div>
+        </div>
+
+        <div class="card section-gap">
+          <div class="card-head">
+            <h3>Per-Product Live Pipeline</h3>
+            <span id="batch-pill" class="badge badge-neutral">No active batch</span>
+          </div>
+          <div id="pipeline-list" class="pipeline-list">
+            <div class="empty-state">Import a catalog from <strong>mock.shop</strong> or upload a CSV, then click <strong>Generate 5 Reels</strong>.</div>
+          </div>
+        </div>
+
+        <div class="card section-gap">
+          <div class="card-head">
+            <h3>Provider Free Quotas Remaining</h3>
+            <span class="muted xs">Persisted in SQLite — survives page refresh</span>
+          </div>
+          <div id="quota-grid" class="quota-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CATALOG & PICKS -->
+      <section id="tab-catalog" class="tab-panel">
+        <div class="split-2">
+          <div class="card">
+            <h3>Import from Shopify mock.shop</h3>
+            <p class="muted sm">Fetches real product titles, prices, tags, and high-res photos via Shopify's public demo GraphQL API (no key needed).</p>
+            <div class="row-gap wrap">
+              <select id="import-limit-select" class="file-input" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 10px;">
+                <option value="">All products</option>
+                <option value="10">First 10</option>
+                <option value="20">First 20</option>
+                <option value="30">First 30</option>
+              </select>
+              <button id="import-mock-btn" class="btn btn-primary">Import from mock.shop</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Import from CSV</h3>
+            <p class="muted sm">Upload any CSV with <code>title</code>, <code>price</code>, <code>tags</code>, <code>description</code>, <code>image_url</code>.</p>
+            <div class="row-gap wrap">
+              <input id="csv-file-input" type="file" accept=".csv,text/csv" class="file-input" />
+              <button id="upload-csv-btn" class="btn btn-secondary">Upload CSV</button>
+              <a href="/api/catalog/sample-csv" class="btn btn-ghost btn-sm">Download sample CSV</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card section-gap">
+          <div class="card-head">
+            <h3>Planner Agent: Top 5 Picks</h3>
+            <span class="muted xs">With one-line reasons &amp; score breakdown</span>
+          </div>
+          <div id="picks-list" class="picks-grid">
+            <div class="empty-state">Run a batch to see the Planner Agent's 5 selected products.</div>
+          </div>
+        </div>
+
+        <div class="card section-gap">
+          <div class="card-head">
+            <h3>Imported Catalog</h3>
+            <span id="catalog-count-badge" class="badge badge-neutral">0 items</span>
+          </div>
+          <div id="catalog-grid" class="catalog-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: REVIEW QUEUE -->
+      <section id="tab-review" class="tab-panel">
+        <div id="review-list" class="review-list">
+          <div class="empty-state card">No reels generated yet. Start a batch from the top bar.</div>
+        </div>
+      </section>
+
+      <!-- TAB: AUDIT & LEDGER -->
+      <section id="tab-audit" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h3>Atomic Budget Ledger</h3>
+            <span class="muted xs">RESERVE → COMMIT / REFUND (hard-enforced under concurrency)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Action</th><th>Seconds</th><th>Credits</th><th>Reason</th></tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card section-gap">
+          <div class="card-head">
+            <h3>AI Call Audit Log</h3>
+            <button id="refresh-audit-btn" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Agent</th><th>Provider / Model</th><th>Operation</th><th>Units</th><th>Latency</th><th>Cost</th><th>Status</th></tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CRITIC MODAL -->
+  <div id="critic-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Critic Agent Visual Verification</h3>
+        <button id="critic-modal-close" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="critic-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
